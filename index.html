@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>리도어 (Redoor) - 모던 록 밴드</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* CSS Design System */
+        :root {
+            /* Light theme variables */
+            --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 255, 255, 0.6);
+            --shadow-color: rgba(148, 163, 184, 0.12);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-primary: #4f46e5;
+            --accent-secondary: #06b6d4;
+            --accent-gradient: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+            --divider-color: rgba(15, 23, 42, 0.08);
+            --glow-color: rgba(79, 70, 229, 0.1);
+            --member-card-bg: rgba(255, 255, 255, 0.9);
+            --song-item-hover: rgba(79, 70, 229, 0.05);
+            --player-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        body.dark-mode {
+            /* Dark theme variables */
+            --bg-gradient: linear-gradient(135deg, #090d16 0%, #111827 100%);
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --card-border: rgba(255, 255, 255, 0.05);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #818cf8;
+            --accent-secondary: #22d3ee;
+            --accent-gradient: linear-gradient(135deg, #818cf8 0%, #22d3ee 100%);
+            --divider-color: rgba(255, 255, 255, 0.08);
+            --glow-color: rgba(129, 140, 248, 0.15);
+            --member-card-bg: rgba(31, 41, 55, 0.6);
+            --song-item-hover: rgba(129, 140, 248, 0.08);
+            --player-bg: rgba(17, 24, 39, 0.9);
+        }
+
+        /* Global Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background 0.4s ease, background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.2s ease;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Outfit', sans-serif;
+            background: var(--bg-gradient) !important;
+            color: var(--text-primary) !important;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+            overflow-x: hidden;
+        }
+
+        /* Container Card */
+        .container {
+            max-width: 680px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px var(--shadow-color);
+            position: relative;
+        }
+
+        /* Top Action Bar */
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 25px;
+        }
+
+        /* Beautiful Pill Toggle for Dark/Light Mode */
+        #dark_light {
+            cursor: pointer;
+            border: 1px solid var(--card-border);
+            background: var(--member-card-bg);
+            color: var(--text-primary);
+            padding: 8px 18px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px var(--shadow-color);
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            outline: none;
+        }
+
+        #dark_light:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px var(--glow-color);
+            border-color: var(--accent-primary);
+        }
+
+        #dark_light:active {
+            transform: translateY(0);
+        }
+
+        /* Header Styling */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            background: var(--accent-gradient);
+            margin-bottom: 15px;
+            box-shadow: 0 8px 20px var(--glow-color);
+        }
+
+        .logo-wrap svg {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+
+        h1 {
+            font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .band-type {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        /* Introduction Card */
+        .intro-container {
+            position: relative;
+        }
+
+        .intro-p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            text-align: justify;
+            padding: 24px;
+            background: var(--member-card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            margin-bottom: 30px;
+        }
+
+        /* Section Headings */
+        .section-header {
+            font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 25px 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .section-header svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--accent-primary);
+        }
+
+        /* Grid Layout for Members (using <ol> to match user request elements) */
+        ol.members-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            list-style: none;
+            padding-left: 0;
+        }
+
+        /* Styled list number tag */
+        ol.members-list {
+            counter-reset: member-counter;
+        }
+
+        .member-item {
+            counter-increment: member-counter;
+            background: var(--member-card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 10px var(--shadow-color);
+            position: relative;
+        }
+
+        .member-item::before {
+            content: "0" counter(member-counter);
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            opacity: 0.4;
+        }
+
+        .member-item:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 8px 18px var(--shadow-color);
+        }
+
+        .avatar-circle {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px var(--glow-color);
+        }
+
+        .avatar-circle svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .member-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .member-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .member-role {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Song List Layout (using <ul> to match user request elements) */
+        ul.songs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .song-item {
+            background: var(--member-card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            box-shadow: 0 2px 6px var(--shadow-color);
+        }
+
+        .song-item:hover {
+            border-color: var(--accent-primary);
+            background: var(--song-item-hover);
+            transform: translateX(3px);
+        }
+
+        .song-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .song-index {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            color: var(--accent-primary);
+            font-size: 0.95rem;
+            width: 20px;
+        }
+
+        .song-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .play-icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--member-card-bg);
+            border: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-primary);
+            box-shadow: 0 2px 5px var(--shadow-color);
+            transition: all 0.2s ease;
+        }
+
+        .song-item:hover .play-icon-btn {
+            background: var(--accent-gradient);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 8px var(--glow-color);
+        }
+
+        .play-icon-btn svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+        }
+
+        /* Divider */
+        hr {
+            border: 0;
+            height: 1px;
+            background: var(--divider-color);
+            margin: 25px 0;
+        }
+
+        /* Simulated Music Player Widget */
+        .music-player-bar {
+            margin-top: 30px;
+            background: var(--player-bg);
+            border: 1px solid var(--accent-primary);
+            border-radius: 16px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 20px var(--glow-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .vinyl-record {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+
+        .vinyl-label {
+            width: 12px;
+            height: 12px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            border: 2px solid #000;
+        }
+
+        .playing .vinyl-record {
+            animation: rotateVinyl 3s linear infinite;
+        }
+
+        @keyframes rotateVinyl {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .song-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .now-playing-label {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent-primary);
+            font-weight: 700;
+        }
+
+        .current-song-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .visualizer-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 18px;
+        }
+
+        .vis-bar {
+            width: 3px;
+            background: var(--accent-gradient);
+            border-radius: 3px;
+            height: 3px;
+        }
+
+        .playing .vis-bar {
+            animation: waveAnimation 1.2s ease-in-out infinite alternate;
+        }
+
+        .playing .vis-bar:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .playing .vis-bar:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .playing .vis-bar:nth-child(4) {
+            animation-delay: 0.45s;
+        }
+
+        .playing .vis-bar:nth-child(5) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes waveAnimation {
+            0% {
+                height: 3px;
+            }
+
+            100% {
+                height: 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            ol.members-list {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Top Action Bar with theme switcher -->
+        <div class="top-bar">
+            <!-- input button with ID to support original logic -->
+            <input id="dark_light" type="button" value="dark" onclick="
+            if(document.querySelector('#dark_light').value === 'dark') {
+               document.querySelector('body').style.backgroundColor = 'black';
+               document.querySelector('body').style.color = 'white';
+               document.querySelector('#dark_light').value = 'light';
+               document.querySelector('body').classList.add('dark-mode');
+            } else {
+               document.querySelector('body').style.backgroundColor = 'white';
+               document.querySelector('body').style.color = 'black';
+               document.querySelector('#dark_light').value = 'dark';
+               document.querySelector('body').classList.remove('dark-mode');
+            }
+            ">
+        </div>
+
+        <!-- Header -->
+        <header>
+            <div class="logo-wrap">
+                <!-- Customized door SVG representing 'Redoor' -->
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6V5h12v14zm-4-7c0-1.1-.9-2-2-2s-2 .9-2 2 .9 2 2 2 2-.9 2-2z" />
+                </svg>
+            </div>
+            <h1>리도어</h1>
+            <div class="band-type">Modern Rock Band</div>
+        </header>
+
+        <!-- Band Intro -->
+        <div class="intro-container">
+            <p class="intro-p">
+                대한민국의 4인조 인디밴드.<br><br>
+                밴드 리도어는 이등대, 최승현, 박세웅, 주상욱으로 이루어진 모던 록 밴드다.<br><br>
+                2020년 밴드 결성 후 홍대 인디씬을 중심으로 활발한 활동을 이어가다, 2021년 1월 첫 디지털 싱글 앨범 '영원은 그렇듯'으로 데뷔하였다.<br><br>
+                자연 속의 고요함을 담는 그들의 음악은 자신들의 음악적 토양인 오리엔탈 사운드와 현 시대의 주류를 이루는 사운드가 절묘한 감각으로 표현되고 있다. 현재 리도어는 자신들의 음악적인 장르와
+                세계관을 고뇌하고, 부딪힘을 발판 삼아 계속해서 성장해 나가고 있다.
+            </p>
+        </div>
+
+        <hr>
+
+        <!-- Members Section (using <ol> tag to keep original tag name) -->
+        <h2 class="section-header">
+            <!-- Icon SVG -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            리도어 멤버
+        </h2>
+        <ol class="members-list">
+            <li class="member-item">
+                <div class="avatar-circle">
+                    <!-- Vocal icon -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" x2="12" y1="19" y2="22" />
+                    </svg>
+                </div>
+                <div class="member-details">
+                    <span class="member-name">이등대</span>
+                    <span class="member-role">리더, 보컬</span>
+                </div>
+            </li>
+            <li class="member-item">
+                <div class="avatar-circle">
+                    <!-- Guitar icon -->
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="m16 16 3-3c.4-.4.4-1 0-1.4l-7.7-7.7c-.4-.4-1-.4-1.4 0L7.3 6.5C6 7.8 6 10 7.3 11.3L16 20c.4.4 1 .4 1.4 0l.7-.7c1.3-1.3 1.3-3.5 0-4.8Z" />
+                        <path d="m14 14-8 8" />
+                        <circle cx="3" cy="21" r="2" />
+                    </svg>
+                </div>
+                <div class="member-details">
+                    <span class="member-name">최승현</span>
+                    <span class="member-role">기타</span>
+                </div>
+            </li>
+            <li class="member-item">
+                <div class="avatar-circle">
+                    <!-- Bass icon -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                    </svg>
+                </div>
+                <div class="member-details">
+                    <span class="member-name">박세웅</span>
+                    <span class="member-role">베이스</span>
+                </div>
+            </li>
+            <li class="member-item">
+                <div class="avatar-circle">
+                    <!-- Drum icon -->
+                    <svg viewBox="0 0 24 24">
+                        <ellipse cx="12" cy="9" rx="10" ry="5" />
+                        <path d="M2 9v8c0 2.76 4.48 5 10 5s10-2.24 10-5V9" />
+                    </svg>
+                </div>
+                <div class="member-details">
+                    <span class="member-name">주상욱</span>
+                    <span class="member-role">드럼</span>
+                </div>
+            </li>
+        </ol>
+
+        <hr>
+
+        <!-- Discography Section (using <ul> tag to keep original tag name) -->
+        <h2 class="section-header">
+            <!-- Music Icon SVG -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+            </svg>
+            리도어 노래
+        </h2>
+        <ul class="songs-list">
+            <li class="song-item">
+                <div class="song-meta">
+                    <span class="song-index">01</span>
+                    <span class="song-name">영원은 그렇듯</span>
+                </div>
+                <div class="play-icon-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                </div>
+            </li>
+            <li class="song-item">
+                <div class="song-meta">
+                    <span class="song-index">02</span>
+                    <span class="song-name">밤의 산책</span>
+                </div>
+                <div class="play-icon-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                </div>
+            </li>
+            <li class="song-item">
+                <div class="song-meta">
+                    <span class="song-index">03</span>
+                    <span class="song-name">여름밤</span>
+                </div>
+                <div class="play-icon-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                </div>
+            </li>
+            <li class="song-item">
+                <div class="song-meta">
+                    <span class="song-index">04</span>
+                    <span class="song-name">바다에 갈래</span>
+                </div>
+                <div class="play-icon-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                    </svg>
+                </div>
+            </li>
+        </ul>
+
+        <hr>
+
+        <!-- Simulated Floating Player Widget -->
+        <div id="music-player" class="music-player-bar">
+            <div class="player-left">
+                <div class="vinyl-record">
+                    <div class="vinyl-label"></div>
+                </div>
+                <div class="song-details">
+                    <span class="now-playing-label">Now Playing</span>
+                    <span id="current-song-title" class="current-song-title">노래를 선택하여 재생해보세요</span>
+                </div>
+            </div>
+            <div class="visualizer-container">
+                <div class="vis-bar"></div>
+                <div class="vis-bar"></div>
+                <div class="vis-bar"></div>
+                <div class="vis-bar"></div>
+                <div class="vis-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script for Music Player simulation -->
+    <script>
+        const songItems = document.querySelectorAll('.song-item');
+        const musicPlayer = document.getElementById('music-player');
+        const playerTitle = document.getElementById('current-song-title');
+
+        songItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const songName = item.querySelector('.song-name').textContent;
+
+                // If it's already playing, pause it.
+                if (item.classList.contains('active-song')) {
+                    item.classList.remove('active-song');
+                    musicPlayer.classList.remove('playing');
+                    playerTitle.textContent = '노래를 선택하여 재생해보세요';
+                    item.querySelector('.play-icon-btn svg').innerHTML = '<path d="M8 5v14l11-7z"/>';
+                } else {
+                    // Reset all other songs
+                    songItems.forEach(s => {
+                        s.classList.remove('active-song');
+                        s.querySelector('.play-icon-btn svg').innerHTML = '<path d="M8 5v14l11-7z"/>';
+                    });
+
+                    // Activate this song
+                    item.classList.add('active-song');
+                    musicPlayer.classList.add('playing');
+                    playerTitle.textContent = songName;
+
+                    // Change icon to pause
+                    item.querySelector('.play-icon-btn svg').innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
